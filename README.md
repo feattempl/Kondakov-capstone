@@ -41,6 +41,9 @@ docker compose up --build
 
 ```text
 guestbook-workshop/
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml
 ├── main.py
 ├── config.py
 ├── compose.yaml
@@ -51,6 +54,8 @@ guestbook-workshop/
 ├── .python-version
 ├── pyproject.toml
 ├── uv.lock
+├── RUNBOOK.md
+├── CHANGELOG.md
 └── README.md
 ```
 
@@ -77,3 +82,19 @@ curl http://localhost:8000/messages
 5. docker compose down → docker compose up → снова curl http://localhost:8000/messages -- сообщение на месте (данные хранятся в volume pgdata)
 
 6. git grep -i supersecret -- ничего не находит.
+
+## CI/CD
+
+- GitHub Actions: `.github/workflows/ci-cd.yml`
+- На push/PR: `ruff` + `pytest` (с Postgres как service)
+- На push в `main`: публикация образа `ghcr.io/<owner>/guestbook:latest` (только после зелёного `check`)
+- На тег `vX.Y.Z`: публикация образа `ghcr.io/<owner>/guestbook:vX.Y.Z`
+
+## Релизы и откат
+
+Релиз -- тег по semver: `git tag v1.0.0 && git push origin v1.0.0`.
+Откат -- выкат предыдущего тега (см. `RUNBOOK.md`).
+
+## Миграции
+
+Изменения схемы обратно совместимы: `ADD COLUMN ... DEFAULT`, новые поля в ответе. Подробнее -- в `RUNBOOK.md`.
