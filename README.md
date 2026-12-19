@@ -98,3 +98,13 @@ curl http://localhost:8000/messages
 ## Миграции
 
 Изменения схемы обратно совместимы: `ADD COLUMN ... DEFAULT`, новые поля в ответе. Подробнее -- в `RUNBOOK.md`.
+
+## Инженерные решения
+
+**Миграция обратно совместима.** Колонка `created_at` добавляется через
+`ALTER TABLE messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()`.
+Старые строки получают значение по умолчанию, старый код продолжает работать.
+Новое поле в JSON-ответе аддитивно: клиенты, читающие `author` и `text`, не ломаются.
+
+**Откат по тегу.** Каждый релиз -- тег `vX.Y.Z`; workflow `release` собирает образ
+`ghcr.io/<owner>/guestbook:vX.Y.Z`. Откат -- выкат предыдущего тега (см. `RUNBOOK.md`).
