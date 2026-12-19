@@ -18,6 +18,9 @@ async def lifespan(app: FastAPI):
             "CREATE TABLE IF NOT EXISTS messages ("
             "id SERIAL PRIMARY KEY, author TEXT, text TEXT)"
         )
+        conn.execute(
+            "ALTER TABLE messages ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()"
+        )
     yield
 
 
@@ -43,9 +46,12 @@ def health():
 def list_messages():
     with connect() as conn:
         rows = conn.execute(
-            "SELECT author, text FROM messages ORDER BY id DESC"
+            "SELECT author, text, created_at FROM messages ORDER BY id DESC"
         ).fetchall()
-    return [{"author": author, "text": text} for author, text in rows]
+    return [
+        {"author": author, "text": text, "created_at": created_at.isoformat()}
+        for author, text, created_at in rows
+    ]
 
 
 @app.post("/messages")
